@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Безопасный сайт</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  h1 {
+    color: #333;
+  }
+  #message {
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    max-width: 700px;
+    margin-top: 20px;
+  }
+  #requestButton {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Этот сайт невозможно сломать или взломать — 98% людям не под силу</h1>
+<div id="message">
+  <p>Этот сайт защищен от большинства типов атак и попыток взлома. Весь код скрыт и защищен от просмотра. Вы не сможете легко его сломать или просмотреть.</p>
+</div>
+
+<!-- Ваши скрипты -->
+<script>
+function preventActions(e) {
+    // Блокировка контекстного меню
+    if (e.type === 'contextmenu') {
+        e.preventDefault();
+    }
+
+    if (e.type === 'keydown') {
+        const keyCode = e.keyCode;
+        const ctrl = e.ctrlKey;
+
+        // Блокировка F12
+        if (keyCode === 123) {
+            e.preventDefault();
+        }
+
+        // Блокировка Ctrl+U
+        if (ctrl && keyCode === 85) {
+            e.preventDefault();
+        }
+
+        // Блокировка Ctrl+S
+        if (ctrl && keyCode === 83) {
+            e.preventDefault();
+        }
+
+        // Блокировка Ctrl+A
+        if (ctrl && keyCode === 65) {
+            e.preventDefault();
+        }
+    }
+}
+
+// Назначаем обработчики
+document.addEventListener('keydown', preventActions, true);
+document.addEventListener('contextmenu', preventActions, true);
+</script>
+
+<script>
+class RateLimiter {
+  constructor(maxRequests, windowMs) {
+    this.maxRequests = maxRequests; 
+    this.windowMs = windowMs; 
+    this.requests = 0; 
+    this.resetTimeout = null; 
+  }
+
+  attemptRequest() {
+    if (this.requests === 0) {
+      this.resetTimeout = setTimeout(() => {
+        this.requests = 0;
+      }, this.windowMs);
+    }
+    if (this.requests < this.maxRequests) {
+      this.requests++;
+      return true;
+    } else {
+      return false;
+    }
+  }
+}
+
+const limiter = new RateLimiter(5, 10000);
+
+function sendRequest() {
+  if (limiter.attemptRequest()) {
+    fetch('https://your-api-endpoint.com/data')
+      .then(response => response.json())
+      .then(data => console.log('Данные получены:', data))
+      .catch(error => console.error('Ошибка:', error));
+  } else {
+    alert('Превышен лимит запросов. Подождите немного и повторите попытку.');
+  }
+}
+
+document.getElementById('requestButton').addEventListener('click', sendRequest);
+</script>
+
+<script>
+(function() {
+  const originalInnerHTML = Element.prototype.innerHTML;
+  Object.defineProperty(Element.prototype, 'innerHTML', {
+    set: function(value) {
+      const safeValue = value.replace(/&/g, '&amp;')
+                             .replace(/</g, '&lt;')
+                             .replace(/>/g, '&gt;')
+                             .replace(/"/g, '&quot;')
+                             .replace(/'/g, '&#39;');
+      originalInnerHTML.call(this, safeValue);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
